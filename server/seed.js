@@ -1,0 +1,10 @@
+import dotenv from 'dotenv';
+import mongoose from 'mongoose';
+import Knowledge from './models/Knowledge.js';
+import { fallback } from './services/ragService.js';
+dotenv.config();
+if (!process.env.MONGODB_URI) throw new Error('Set MONGODB_URI in .env first.');
+await mongoose.connect(process.env.MONGODB_URI);
+for (const item of fallback) await Knowledge.updateOne({ disease: item.disease }, { $set: item }, { upsert: true });
+console.log('Starter agricultural knowledge seeded.');
+await mongoose.disconnect();
